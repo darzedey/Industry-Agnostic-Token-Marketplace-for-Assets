@@ -346,3 +346,18 @@
     (ok true)
   )
 )
+
+(define-private (register-single-asset (asset-data {asset-type: (string-ascii 50), description: (string-utf8 256), quantity: uint, unit: (string-ascii 20)}) (acc (response (list 100 uint) uint)))
+  (match acc
+    success-list
+      (match (register-asset (get asset-type asset-data) (get description asset-data) (get quantity asset-data) (get unit asset-data))
+        new-asset-id (ok (unwrap-panic (as-max-len? (append success-list new-asset-id) u100)))
+        error-val (err error-val)
+      )
+    error-val (err error-val)
+  )
+)
+
+(define-public (batch-register-assets (assets-list (list 100 {asset-type: (string-ascii 50), description: (string-utf8 256), quantity: uint, unit: (string-ascii 20)})))
+  (fold register-single-asset assets-list (ok (list)))
+)
